@@ -30,7 +30,7 @@ DEFAULT_CFG = {
     "update_ms": 1000, "reposition_ms": 500, "animation": True, "theme": "auto",
     "max_disks": 4, "gauge_pad_dip": 2, "gauge_gap_dip": 12, "primary_tray_gap_dip": 6,
     "show_on": "secondary",  # all / primary / secondary
-    "hide_scope": "any_monitor",  # any_monitor / same_monitor
+    "hide_scope": "same_monitor",  # same_monitor / any_monitor
     "disk_floor_pct": 3, "disk_decay": 0.6, "label_size": 0.2,
     "secondary_right_offset_dip": 125, "hide_when_fullscreen": True, "gpu_index": 0,
 }
@@ -462,8 +462,8 @@ class Manager:
                 bar.light = self.light
                 self.bars[hwnd] = bar
                 bar.step()
-            # 任一螢幕有前景全螢幕（影片、F11、遊戲）就隱藏；設 "same_monitor" 則只藏同一螢幕
-            hide = fs is not None and (CFG["hide_scope"] != "same_monitor" or int(hmon) == fs)
+            # 預設只藏「全螢幕視窗所在螢幕」的儀表（主螢幕開遊戲時副螢幕照常顯示）；設 "any_monitor" 則任一螢幕全螢幕都藏
+            hide = fs is not None and (CFG["hide_scope"] == "any_monitor" or int(hmon) == fs)
             if hide:
                 if bar.isVisible():
                     bar.hide()

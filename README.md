@@ -37,7 +37,7 @@ Windows 11 has no deskband, so the tool opens one transparent, non-focusable, al
 
 - Primary taskbar: positioned from the left edge of `TrayNotifyWnd` inside `Shell_TrayWnd`.
 - Secondary taskbars (`Shell_SecondaryTrayWnd`) have no such child window, so a fixed offset from the right edge (`secondary_right_offset_dip`) is used.
-- Position and z-order are refreshed every `reposition_ms`; the gauges are hidden while the foreground window on any monitor is fullscreen (video, game, browser F11); set `hide_scope` to hide only on that monitor. Coordinates are physical pixels, scaled per monitor DPI.
+- Position and z-order are refreshed every `reposition_ms`; while the foreground window is fullscreen (video, game, browser F11), the gauges on that monitor are hidden and other monitors keep showing theirs; set `hide_scope` to `any_monitor` to hide everywhere. Coordinates are physical pixels, scaled per monitor DPI.
 - Disk busy level = 100 − PDH `\PhysicalDisk(*)\% Idle Time` (same source as Task Manager). Values below `disk_floor_pct` count as 0 and peaks fall off by `disk_decay`, so an idle disk does not flicker.
 
 ## Configuration
@@ -57,7 +57,7 @@ Edit `config.json` next to `taskbar_gauge.py` and restart the program. Missing k
 | `secondary_right_offset_dip` | `125` | offset from the right edge on secondary taskbars (DIP) |
 | `show_on` | `"primary"` | `all`, `primary` or `secondary` |
 | `hide_when_fullscreen` | `true` | hide while a fullscreen window is in front |
-| `hide_scope` | `"any_monitor"` | `any_monitor` (hide when any monitor is fullscreen) or `same_monitor` |
+| `hide_scope` | `"same_monitor"` | `same_monitor` (hide only on the fullscreen monitor) or `any_monitor` (hide everywhere) |
 | `disk_floor_pct` | `3` | disk busy values below this count as 0 (anti-flicker) |
 | `disk_decay` | `0.6` | per-sample fall-off factor for disk values |
 | `label_size` | `0.2` | label font size in the opening (relative to gauge size) |
