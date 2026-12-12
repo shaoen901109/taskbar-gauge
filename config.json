@@ -13,5 +13,6 @@
   "hide_scope": "same_monitor",
   "disk_floor_pct": 3,
   "disk_decay": 0.6,
+  "gpu_temp_label_above": 50,
   "gpu_index": 0
 }

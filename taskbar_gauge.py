@@ -32,6 +32,7 @@ DEFAULT_CFG = {
     "show_on": "secondary",  # all / primary / secondary
     "hide_scope": "same_monitor",  # same_monitor / any_monitor
     "disk_floor_pct": 3, "disk_decay": 0.6, "label_size": 0.2,
+    "gpu_temp_label_above": 50,  # GPU 溫度超過幾度時，標籤「GPU」改顯示溫度；null＝永遠顯示「GPU」
     "secondary_right_offset_dip": 125, "hide_when_fullscreen": True, "gpu_index": 0,
 }
 
@@ -214,7 +215,18 @@ class Sampler:
         self.disk_io = DiskIO()
         self.disk_io.sample(CFG["max_disks"])
         self.data = None
+        self.gpu_hot = False
         self.update()
+
+    def gpu_label(self, t):
+        """溫度超過門檻時回傳溫度字串，否則 None（顯示「GPU」）。
+        降到門檻以下 2 度才換回，避免在門檻附近每秒跳來跳去。"""
+        lim = CFG["gpu_temp_label_above"]
+        if t is None or lim is None:
+            self.gpu_hot = False
+        else:
+            self.gpu_hot = t > lim or (self.gpu_hot and t > lim - 2)
+        return f"{t}°C" if self.gpu_hot else None
 
     def update(self):
         cpu = psutil.cpu_percent(None)
@@ -231,6 +243,7 @@ class Sampler:
             u, vu, vt, t = g
             tt = f"\n溫度：{t}°C" if t is not None else ""
             d["gpu"] = dict(
+                label=self.gpu_label(t),
                 rings=[u / 100, vu / vt],
                 lines=[(f"{u:.0f}%", 0), (f"{gb_txt(vu)}/{vt / GB:.0f}", 1)],
                 tip=f"GPU 使用率：{u:.0f}%\nVRAM：{vu / GB:.1f} / {vt / GB:.1f} GB（{vu / vt * 100:.0f}%）{tt}")
@@ -364,7 +377,7 @@ class GaugeBar(QWidget):
                         base = ly[li] + fm.ascent() / 2 - fm.descent() / 2
                         p.drawText(int(round(cx - tw / 2)), int(round(base)), txt)
             # 開口處標籤（缺口在 225°~315°，外圈端點約在 cy+0.32S，標籤放在其下）
-            label = self.LABELS[key]
+            label = g.get("label") or self.LABELS[key]
             f = QFont("Microsoft JhengHei UI")
             f.setBold(True)
             f.setPixelSize(max(7, int(round(CFG["label_size"] * S))))
@@ -373,7 +386,7 @@ class GaugeBar(QWidget):
                 f.setPixelSize(f.pixelSize() - 1)
                 fm = QFontMetricsF(f)
             p.setFont(f)
-            p.setPen(sub)
+            p.setPen(fg if g.get("label") else sub)  # 溫度用白字，一般標籤灰字
             tw = fm.horizontalAdvance(label)
             base = h - fm.descent() - 0.5  # 貼齊底緣，字的下緣不被切掉
             p.drawText(int(round(cx - tw / 2)), int(round(base)), label)

@@ -10,7 +10,7 @@ A small Windows 11 utility that draws three open-ring concentric gauges on the t
 - **GPU % + VRAM** (NVIDIA only, via NVML)
 - **Disk** busy level (up to 4 physical disks; the outer ring is the first disk, ordered by drive id)
 
-Each gauge has a gray label in its bottom opening (CPU / GPU / 硬碟 = disk). Hover the mouse over a gauge to see the full numbers. Right-click to quit.
+Each gauge has a gray label in its bottom opening (CPU / GPU / 硬碟 = disk). When the GPU is hotter than 50 °C, its label shows the temperature in white instead. Hover the mouse over a gauge to see the full numbers. Right-click to quit.
 
 ## Requirements
 
@@ -61,6 +61,7 @@ Edit `config.json` next to `taskbar_gauge.py` and restart the program. Missing k
 | `disk_floor_pct` | `3` | disk busy values below this count as 0 (anti-flicker) |
 | `disk_decay` | `0.6` | per-sample fall-off factor for disk values |
 | `label_size` | `0.2` | label font size in the opening (relative to gauge size) |
+| `gpu_temp_label_above` | `50` | show the temperature instead of "GPU" above this many °C (switches back 2 °C below it); `null` = never |
 | `gpu_index` | `0` | which NVIDIA GPU to read |
 
 ## Known limitations
